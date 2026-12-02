@@ -47,6 +47,7 @@ export const MATCH = {
   "dl-m37": ["앤스콤", "anscombe", "심슨", "simpson"],
   "dl-m38": ["결측치", "fillna", "interpolate", "보간"],
   "dl-m39": ["그래프왜곡", "축자르기", "차트왜곡", "misleading"],
+  "dl-m40": ["시계열분해", "decomposition"],
 };
 
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, "");
