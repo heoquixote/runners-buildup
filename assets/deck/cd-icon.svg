@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121516"/><stop offset="1" stop-color="#050607"/></linearGradient>
+  <pattern id="st" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="14" fill="#0d1006" opacity=".16"/></pattern>
+ </defs>
+ <rect width="512" height="512" fill="url(#g)"/>
+ <!-- top-left: calendar -->
+ <rect x="96" y="96" width="150" height="150" rx="14" fill="#181c1d" stroke="#2a3031" stroke-width="3"/>
+ <rect x="122" y="124" width="98" height="14" rx="7" fill="#a1aaa5"/>
+ <g fill="#3a4244"><circle cx="134" cy="172" r="9"/><circle cx="171" cy="172" r="9"/><circle cx="208" cy="172" r="9"/><circle cx="134" cy="208" r="9"/><circle cx="208" cy="208" r="9"/></g>
+ <circle cx="171" cy="208" r="10" fill="#66dbff"/>
+ <!-- top-right: lime, brand cut corner, check -->
+ <path d="M280 96 H382 L416 130 V232 Q416 246 402 246 H280 Q266 246 266 232 V110 Q266 96 280 96 Z" fill="#c8ff3d"/>
+ <path d="M280 96 H382 L416 130 V232 Q416 246 402 246 H280 Q266 246 266 232 V110 Q266 96 280 96 Z" fill="url(#st)"/>
+ <path d="M302 172 L332 202 L382 144" fill="none" stroke="#0d1006" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+ <!-- bottom-left: list -->
+ <rect x="96" y="266" width="150" height="150" rx="14" fill="#181c1d" stroke="#2a3031" stroke-width="3"/>
+ <g stroke-linecap="round" stroke-width="13"><line x1="124" y1="304" x2="218" y2="304" stroke="#f5f7f2"/><line x1="124" y1="341" x2="200" y2="341" stroke="#a1aaa5"/><line x1="124" y1="378" x2="178" y2="378" stroke="#5c6562"/></g>
+ <!-- bottom-right: bars -->
+ <rect x="266" y="266" width="150" height="150" rx="14" fill="#181c1d" stroke="#2a3031" stroke-width="3"/>
+ <rect x="292" y="346" width="24" height="44" rx="5" fill="#61db9c"/>
+ <rect x="329" y="318" width="24" height="72" rx="5" fill="#61db9c"/>
+ <rect x="366" y="290" width="24" height="100" rx="5" fill="#c8ff3d"/>
+</svg>
