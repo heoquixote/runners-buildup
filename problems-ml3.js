@@ -217,7 +217,7 @@ export const ML3_PROBLEMS = [
       },
       {
         "label": "4단계 비교",
-        "expr": "same is True or same == True",
+        "expr": "type(same).__name__ in ('bool', 'bool_') and bool(same) is True",
         "hint": "abs(w - ref.coef_[0]) < 0.01"
       }
     ]
@@ -558,7 +558,7 @@ export const ML3_PROBLEMS = [
       },
       {
         "label": "3단계 비교",
-        "expr": "bool(better) == bool(scaled > raw) and bool(better)",
+        "expr": "type(better).__name__ in ('bool', 'bool_') and bool(better) == bool(scaled > raw) and bool(better)",
         "hint": "scaled > raw"
       }
     ]
@@ -697,7 +697,7 @@ export const ML3_PROBLEMS = [
       },
       {
         "label": "4단계 0 확률 문제",
-        "expr": "bool(zero_problem) == bool((1 - p0) < 0.001) and bool(zero_problem)",
+        "expr": "type(zero_problem).__name__ in ('bool', 'bool_') and bool(zero_problem) == bool((1 - p0) < 0.001) and bool(zero_problem)",
         "hint": "(1 - p0) < 0.001"
       }
     ]

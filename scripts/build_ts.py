@@ -81,7 +81,14 @@ def steps(pid, domain, title, level, uses, intro, setup, items, printline, extra
 F = "abs({var} - {v}) < 1e-6"          # pandas · numpy로 바로 구하는 값
 T = "abs({var} - {v}) < 1e-3 * max(1, abs({v}))"    # 통계 검정 · 분해 결과
 M = "abs({var} - {v}) < 0.03 * max(1, abs({v}))"    # 최적화로 맞춘 모델 결과(환경마다 조금 다를 수 있음)
-I = "{var} == {v}"
+def I(ns, var):
+    """정수 · 불리언 정답. 불리언은 자료형까지 확인한다(2나 1 같은 값이 True로 통과하지 않게)."""
+    v = ns[var]
+    if hasattr(v, "item") and getattr(v, "shape", None) == ():
+        v = v.item()
+    if isinstance(v, bool):
+        return f"type({var}).__name__ in ('bool', 'bool_') and bool({var}) is {v}"
+    return f"{var} == {v!r}"
 
 
 def S(agg="sum()", tol="1e-6"):

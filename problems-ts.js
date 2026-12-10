@@ -637,7 +637,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "6단계 백색잡음으로 볼 수 있는지 (p-값 > 0.05, True/False)",
-        "expr": "is_white == False",
+        "expr": "type(is_white).__name__ in ('bool', 'bool_') and bool(is_white) is False",
         "hint": "bool(lb_p > 0.05)"
       }
     ]
@@ -747,7 +747,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "5단계 래그 7의 직접 영향이 뚜렷한지 (|p7| > 0.2, True/False)",
-        "expr": "direct == False",
+        "expr": "type(direct).__name__ in ('bool', 'bool_') and bool(direct) is False",
         "hint": "bool(abs(p7) > 0.2)"
       }
     ]
@@ -785,7 +785,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "2단계 ADF가 정상으로 판정하는지 (p < 0.05, True/False)",
-        "expr": "adf_ok == True",
+        "expr": "type(adf_ok).__name__ in ('bool', 'bool_') and bool(adf_ok) is True",
         "hint": "bool(p_adf < 0.05)"
       },
       {
@@ -795,12 +795,12 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "4단계 KPSS가 정상으로 보는지 (p > 0.05, True/False)",
-        "expr": "kpss_ok == True",
+        "expr": "type(kpss_ok).__name__ in ('bool', 'bool_') and bool(kpss_ok) is True",
         "hint": "bool(p_kpss > 0.05)"
       },
       {
         "label": "5단계 두 검정이 모두 정상 쪽인지 (True/False)",
-        "expr": "stationary == True",
+        "expr": "type(stationary).__name__ in ('bool', 'bool_') and bool(stationary) is True",
         "hint": "adf_ok and kpss_ok"
       }
     ]
@@ -981,7 +981,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "6단계 dd가 두 검정 모두에서 정상 쪽인지 (True/False)",
-        "expr": "stationary == True",
+        "expr": "type(stationary).__name__ in ('bool', 'bool_') and bool(stationary) is True",
         "hint": "bool(p_adf_dd < 0.05 and p_kpss_dd > 0.05)"
       }
     ]
@@ -1378,7 +1378,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "5단계 Holt-Winters가 seasonal naive보다 나은지 (True/False)",
-        "expr": "beats == True",
+        "expr": "type(beats).__name__ in ('bool', 'bool_') and bool(beats) is True",
         "hint": "bool(mae < mae_s)"
       }
     ]
@@ -1493,7 +1493,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "6단계 잔차를 백색잡음으로 볼 수 있는지 (p > 0.05, True/False)",
-        "expr": "resid_ok == True",
+        "expr": "type(resid_ok).__name__ in ('bool', 'bool_') and bool(resid_ok) is True",
         "hint": "bool(lb_p > 0.05)"
       }
     ]
@@ -1898,7 +1898,7 @@ export const TS_PROBLEMS = [
       },
       {
         "label": "3단계 트리 예측의 최댓값이 train 정답의 최댓값 이하인지 (True/False)",
-        "expr": "capped == True",
+        "expr": "type(capped).__name__ in ('bool', 'bool_') and bool(capped) is True",
         "hint": "bool(pred_tree.max() <= train['y'].max())"
       },
       {

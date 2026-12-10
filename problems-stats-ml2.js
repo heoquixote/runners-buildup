@@ -147,7 +147,7 @@ export const SM2_PROBLEMS = [
       },
       {
         "label": "5단계 유의수준 0.05에서 H0 기각 여부",
-        "expr": "reject == False",
+        "expr": "type(reject).__name__ in ('bool', 'bool_') and bool(reject) is False",
         "hint": "p < 0.05"
       }
     ]
@@ -738,7 +738,7 @@ export const SM2_PROBLEMS = [
       },
       {
         "label": "6단계 신뢰구간이 0을 포함하지 않고 B가 높은지",
-        "expr": "win == True",
+        "expr": "type(win).__name__ in ('bool', 'bool_') and bool(win) is True",
         "hint": "ci[0] > 0"
       }
     ]

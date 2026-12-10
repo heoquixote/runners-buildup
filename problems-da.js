@@ -1923,7 +1923,7 @@ export const DA_PROBLEMS = [
       },
       {
         "label": "3단계 음의 상관인지 (True/False)",
-        "expr": "negative == True",
+        "expr": "type(negative).__name__ in ('bool', 'bool_') and bool(negative) is True",
         "hint": "r < 0"
       }
     ]
