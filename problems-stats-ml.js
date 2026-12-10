@@ -542,7 +542,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "5단계 |se_sim − se_theory| < 0.1 인가",
-        "expr": "bool(close) is True",
+        "expr": "type(close).__name__ in ('bool', 'bool_') and bool(close) == bool(abs(se_sim - se_theory) < 0.1) and bool(close) is True",
         "hint": "abs(se_sim - se_theory) < 0.1"
       }
     ]
@@ -696,7 +696,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "6단계 목표 500ml가 구간 안에 있는가",
-        "expr": "bool(covers_500) is True",
+        "expr": "type(covers_500).__name__ in ('bool', 'bool_') and bool(covers_500) is True",
         "hint": "ci_low <= 500 <= ci_high"
       }
     ]
@@ -744,7 +744,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "4단계 구간 전체가 2%보다 높은가",
-        "expr": "bool(above_target) is False",
+        "expr": "type(above_target).__name__ in ('bool', 'bool_') and bool(above_target) is False",
         "hint": "하한이 0.02보다 큰지 보세요."
       }
     ]
@@ -826,7 +826,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "3단계 두 구간이 겹치는가",
-        "expr": "bool(overlap) is True",
+        "expr": "type(overlap).__name__ in ('bool', 'bool_') and bool(overlap) is True",
         "hint": "한쪽 하한이 다른 쪽 상한보다 작거나 같으면 겹칩니다."
       }
     ]
@@ -874,7 +874,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "4단계 유의하게 줄었는가 (p < 0.05 그리고 diff > 0)",
-        "expr": "bool(improved) is True",
+        "expr": "type(improved).__name__ in ('bool', 'bool_') and bool(improved) is True",
         "hint": "p < 0.05 and diff > 0"
       }
     ]
@@ -922,7 +922,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "4단계 B가 체계적으로 다른가 (p < 0.05)",
-        "expr": "bool(biased) is True",
+        "expr": "type(biased).__name__ in ('bool', 'bool_') and bool(biased) is True",
         "hint": "p < 0.05"
       }
     ]
@@ -970,7 +970,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "4단계 단측 기준 유의수준 0.05에서 채택할 근거가 있는가",
-        "expr": "bool(adopt) is True",
+        "expr": "type(adopt).__name__ in ('bool', 'bool_') and bool(adopt) is True",
         "hint": "p_one < 0.05"
       }
     ]
@@ -1014,7 +1014,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "4단계 주장을 기각하는가 (p < 0.05)",
-        "expr": "bool(reject) is True",
+        "expr": "type(reject).__name__ in ('bool', 'bool_') and bool(reject) is True",
         "hint": "res.pvalue < 0.05"
       }
     ]
@@ -1286,7 +1286,7 @@ export const SM_PROBLEMS = [
       },
       {
         "label": "3단계 토크 계수가 양수인지 (토크가 크면 고장 확률↑)",
-        "expr": "torque_up == bool(clf[-1].coef_[0][3] > 0)",
+        "expr": "type(torque_up).__name__ in ('bool', 'bool_') and bool(torque_up) == bool(clf[-1].coef_[0][3] > 0)",
         "hint": "clf[-1].coef_[0][3] > 0  (features에서 torque는 3번)"
       }
     ]

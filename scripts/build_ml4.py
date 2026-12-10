@@ -79,7 +79,7 @@ train, new = df.iloc[:4000], df.iloc[4000:6000]
 model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(train[features], train['failure'])""",
       [("blob", "model을 pickle로 바꾼 바이트", "pickle.dumps(model)", "isinstance({var}, bytes) and len({var}) > 100"),
        ("loaded", "blob을 다시 불러온 모델", "pickle.loads(blob)", "(loaded.predict_proba(new[features]) == model.predict_proba(new[features])).all()"),
-       ("same", "new에서 두 모델의 예측(predict)이 모두 같은지 (True/False)", "bool((loaded.predict(new[features]) == model.predict(new[features])).all())", "{var} is True"),
+       ("same", "new에서 두 모델의 예측(predict)이 모두 같은지 (True/False)", "bool((loaded.predict(new[features]) == model.predict(new[features])).all())", "type({var}).__name__ in ('bool', 'bool_') and bool({var}) is True"),
        ("ks", "열 이름 → train과 new의 KS 통계량 딕셔너리", "{c: ks_2samp(train[c], new[c]).statistic for c in features}", "abs({var}['air_temp'] - %r) < 1e-9 and abs({var}['rpm'] - %r) < 1e-9" % (KS_AIR, KS_RPM)),
        ("drift_cols", "KS가 0.1보다 큰 열 이름 리스트 (features 순서대로)", "[c for c in features if ks[c] > 0.1]", "list({var}) == {v}")],
       "print(same, {c: round(float(v), 3) for c, v in ks.items()}, drift_cols)")

@@ -51,7 +51,7 @@ export const ML4_PROBLEMS = [
       },
       {
         "label": "3단계 new에서 두 모델의 예측(predict)이 모두 같은지 (True/False)",
-        "expr": "same is True",
+        "expr": "type(same).__name__ in ('bool', 'bool_') and bool(same) is True",
         "hint": "bool((loaded.predict(new[features]) == model.predict(new[features])).all())"
       },
       {

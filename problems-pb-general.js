@@ -245,7 +245,7 @@ export const GEN_PROBLEMS = [
       },
       {
         "label": "4단계 example.com 주소인지 (True/False)",
-        "expr": "is_example == True",
+        "expr": "type(is_example).__name__ in ('bool', 'bool_') and bool(is_example) is True",
         "hint": "email.endswith('example.com')"
       }
     ]
@@ -297,7 +297,7 @@ export const GEN_PROBLEMS = [
       },
       {
         "label": "4단계 'python' 태그가 있는지",
-        "expr": "has_python == True",
+        "expr": "type(has_python).__name__ in ('bool', 'bool_') and bool(has_python) is True",
         "hint": "'python' in tags"
       }
     ]
@@ -562,7 +562,7 @@ export const GEN_PROBLEMS = [
       },
       {
         "label": "4단계 email 키가 있는지",
-        "expr": "has_email == False",
+        "expr": "type(has_email).__name__ in ('bool', 'bool_') and bool(has_email) is False",
         "hint": "'email' in member"
       }
     ]
