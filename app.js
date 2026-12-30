@@ -446,11 +446,17 @@ function authHead(active) {
 const GOOGLE_RETURN_KEY = "rb-google-return";
 const GOOGLE_PENDING_KEY = "rb-google-pending";
 let googleOnPromise = null;
-const googleOn = () => (googleOnPromise ||= api.googleEnabled());
+// 켜짐 여부를 4초 안에 못 받으면 꺼진 것으로 본다 (가입 화면이 비어 있지 않도록 이름+비밀번호 폼을 보여 준다)
+const googleOn = () => (googleOnPromise ||= Promise.race([api.googleEnabled(), new Promise((r) => setTimeout(r, 4000, false))]));
+// 구글은 카카오톡 · 인스타그램 같은 앱 안 브라우저에서 로그인을 막는다. 그때는 다른 브라우저로 열도록 안내한다
+const inAppBrowser = () => /KAKAOTALK|Instagram|FBAN|FBAV|\bLine\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent);
+const inAppNote = () => inAppBrowser()
+  ? `<p class="inapp-note">앱 안에서 연 화면이라 구글 로그인이 막힐 수 있어요. 메뉴에서 <b>다른 브라우저로 열기</b>를 누르거나 Chrome · Safari에서 이 주소를 열어 주세요.</p>` : "";
 const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 
 function googleBlock() {
   return `<div class="google-block" data-google-block hidden>
+    ${inAppNote()}
     <button type="button" class="btn block google-btn" data-google>${GOOGLE_G}<span>Google로 계속하기</span></button>
     <div class="or-line"><span>또는 이름 + 비밀번호로 로그인</span></div>
   </div>`;
@@ -460,16 +466,22 @@ function bindGoogle(root) {
   const block = root.querySelector("[data-google-block]");
   if (!block) return;
   googleOn().then((on) => { block.hidden = !on; });
-  block.querySelector("[data-google]").addEventListener("click", async (e) => {
-    e.currentTarget.disabled = true;
+  const btn = block.querySelector("[data-google]");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
     // 돌아온 뒤 갈 화면: 로그인 창을 띄운 문제가 있으면 그 문제, 아니면 보던 화면
     let back = afterLogin || location.hash || "#/";
     if (/^#\/(login|signup|google)/.test(back)) back = "#/";
     try { localStorage.setItem(GOOGLE_RETURN_KEY, back); } catch {}
     try { await api.googleStart(location.origin + location.pathname); }
-    catch { e.currentTarget.disabled = false; toast("구글 로그인을 시작하지 못했습니다. 새로고침 후 다시 시도하세요."); }
+    catch { btn.disabled = false; toast("구글 로그인을 시작하지 못했습니다. 새로고침 후 다시 시도하세요."); }
   });
 }
+
+// 구글 화면에서 뒤로 가기로 돌아오면 브라우저가 버튼을 눌린 상태로 되살린다. 다시 누를 수 있게 푼다
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) document.querySelectorAll("[data-google]").forEach((b) => { b.disabled = false; });
+});
 
 function startSession(res) {
   state.session = { token: res.token, student: res.student };
@@ -518,7 +530,7 @@ function viewGoogleSignup() {
       <p class="lead"><b>${esc(pending.email || "구글 계정")}</b>(으)로 처음 들어오셨습니다. 이름만 정하면 바로 시작합니다.</p></div>
     <form id="gs-form" novalidate style="display:grid;gap:14px">
       <div class="field"><label for="gs-name">이름</label><input id="gs-name" autocomplete="name" required maxlength="40" placeholder="실명으로 입력하세요" value="${esc(pending.name || "")}">
-        <p class="hint-text">강사님이 제출 현황을 이 이름으로 확인합니다.</p></div>
+        <p class="hint-text">강사님이 제출 현황을 이 이름으로 확인합니다. 구글 계정 이름이 실명이 아니면 실명으로 고쳐 주세요.</p></div>
       <div class="field" ${pending.needCode ? "" : "hidden"}><label for="gs-code">가입 코드 <span class="opt">(선택)</span></label><input id="gs-code" autocomplete="off" maxlength="30" placeholder="예: QAQC8">
         <p class="hint-text">수업에서 받은 코드가 있을 때만 입력하세요. 비워 두면 기본 데이터 과정으로 시작합니다.</p></div>
       <p class="form-error" id="gs-error"></p>
@@ -563,7 +575,15 @@ function viewGoogleSignup() {
     if (!name) return (errEl.textContent = "이름을 입력하세요.");
     btn.disabled = true; errEl.textContent = "";
     try { const res = await api.googleSignup(pending.token, name, code); done(res, `${res.student.name} 님, 가입을 환영합니다.`); }
-    catch (err) { fail(errEl, btn, err); }
+    catch (err) {
+      fail(errEl, btn, err);
+      // 이미 이름 + 비밀번호로 가입한 학생이 새로 가입하려던 경우: 기존 계정 연결 칸을 열어 준다
+      if (err.code === "name_taken") {
+        errEl.textContent = "이미 가입된 이름입니다. 본인이면 아래에서 기존 계정에 연결하고, 동명이인이면 이름 뒤에 숫자를 붙여 주세요 (예: 김민수2).";
+        $app.querySelector(".google-link").open = true;
+        $app.querySelector("#gl-name").value = name;
+      }
+    }
   });
 
   const gl = $app.querySelector("#gl-form");
@@ -603,13 +623,16 @@ function viewGuide() {
       <ol class="guide-steps">
         <li><h3>회원가입</h3>
           <ul><li>오른쪽 위 <b>회원가입</b>을 누릅니다.</li>
+          <li data-g="on" hidden><b>Google로 가입하기</b>를 누르고 쓰는 구글 계정을 고릅니다. 비밀번호는 따로 만들지 않습니다.</li>
           <li><b>이름</b>: 실명으로 적으세요. 강사님이 제출 현황을 이 이름으로 확인합니다.</li>
-          <li><b>비밀번호</b>: 로그인할 때 씁니다. 6자 이상으로 직접 정하고, 확인 칸에 한 번 더 적습니다.</li>
-          <li><b>가입 코드</b>: 수업 시간에 강사님이 알려 준 코드를 그대로 적습니다. 대소문자는 구분하지 않습니다.</li>
+          <li data-g="off"><b>비밀번호</b>: 로그인할 때 씁니다. 6자 이상으로 직접 정하고, 확인 칸에 한 번 더 적습니다.</li>
+          <li><b>가입 코드</b>: 수업 시간에 강사님이 알려 준 코드가 있으면 그대로 적습니다. 없으면 비워 두세요. 대소문자는 구분하지 않습니다.</li>
           <li><b>가입하고 시작하기</b>를 누르면 바로 로그인된 상태로 홈으로 갑니다.</li></ul></li>
         <li><h3>다음부터는 로그인</h3>
-          <ul><li>오른쪽 위 <b>로그인</b>에서 가입한 이름과 비밀번호를 넣습니다.</li>
-          <li>로그인은 이 브라우저에 유지됩니다. 다른 컴퓨터나 휴대폰에서도 같은 이름과 비밀번호로 들어오면 진도가 그대로 이어집니다.</li>
+          <ul><li data-g="on" hidden>오른쪽 위 <b>로그인</b>에서 <b>Google로 계속하기</b>를 누릅니다.</li>
+          <li data-g="on" hidden>이름과 비밀번호로 가입했던 분은 그대로 이름과 비밀번호를 넣으면 됩니다.</li>
+          <li data-g="off">오른쪽 위 <b>로그인</b>에서 가입한 이름과 비밀번호를 넣습니다.</li>
+          <li>로그인은 이 브라우저에 유지됩니다. 다른 컴퓨터나 휴대폰에서도 같은 계정으로 들어오면 진도가 그대로 이어집니다.</li>
           <li>공용 컴퓨터라면 끝날 때 <b>로그아웃</b>을 눌러 주세요.</li></ul></li>
         <li><h3>홈에서 오늘 할 일 고르기</h3>
           <ul><li><b>내 트랙</b>: 최근 공부한 트랙의 진행률입니다. <b>이어서 달리기</b>를 누르면 멈춘 레슨으로 갑니다.</li>
@@ -628,6 +651,7 @@ function viewGuide() {
       <div class="table-scroll"><table class="ex-table guide-table"><thead><tr><th>가입 · 로그인할 때 이런 메시지가 뜨면</th><th>이렇게 하세요</th></tr></thead><tbody>
         <tr><td>이미 가입된 이름입니다</td><td>본인이면 <b>로그인</b>으로 들어가세요. 동명이인이면 이름 뒤에 숫자를 붙여 가입합니다 (예: 김민수2).</td></tr>
         <tr><td>가입 코드가 맞지 않습니다</td><td>강사님이 알려 준 코드를 다시 확인하세요. 앞뒤 공백은 신경 쓰지 않아도 됩니다.</td></tr>
+        <tr data-g="on" hidden><td>구글 화면에서 액세스가 차단되었다고 나옵니다</td><td>카카오톡 같은 앱 안에서 연 화면일 수 있습니다. Chrome이나 Safari에서 주소를 다시 열어 주세요.</td></tr>
         <tr><td>이름 또는 비밀번호가 맞지 않습니다</td><td>가입할 때 쓴 이름을 띄어쓰기까지 똑같이 적었는지 확인하세요.</td></tr>
         <tr><td>5번 틀려서 잠시 잠겼습니다</td><td>5분 뒤에 다시 시도하세요. 비밀번호가 기억나지 않으면 강사님께 재발급을 요청합니다.</td></tr>
         <tr><td>로그인이 만료되었습니다</td><td>다시 로그인하면 됩니다. 저장된 진도는 사라지지 않습니다.</td></tr>
@@ -720,6 +744,9 @@ daily_defect_rate = np.round(
       </tbody></table></div>
     </section>
   </main>`;
+  // 가입 · 로그인 안내는 구글 로그인이 켜져 있는지에 맞춰 보여 준다
+  const guide = $app.querySelector(".guide");
+  googleOn().then((on) => guide.querySelectorAll("[data-g]").forEach((el) => { el.hidden = (el.dataset.g === "on") !== on; }));
   bindTopbar();
   $app.querySelectorAll("[data-jump]").forEach((a) =>
     a.addEventListener("click", (e) => {
@@ -733,28 +760,31 @@ daily_defect_rate = np.round(
 }
 
 // ── 회원가입 ─────────────────────────────────────────────
-// 첫 화면은 'Google로 가입하기' · '회원가입' 두 버튼. 이름 · 번호 · 가입 코드는 '회원가입'을 누른 다음 화면(#/signup/form)
-function viewSignupChoose() {
-  $app.innerHTML = `<main class="login-wrap"><div class="login panel lime" id="signup-choose">
+// 새 가입은 구글로 받는다. 이름 · 가입 코드는 구글 인증 뒤 #/google 화면에서 정한다.
+// 구글 로그인이 꺼져 있거나 켜짐 여부를 못 받으면 이름 + 비밀번호 폼으로 받는다 (가입이 막히지 않도록).
+const signupFoot = () => `<div class="login-foot"><span>이미 가입했다면 <a href="#/login"><b>로그인</b></a>으로 들어가세요. 처음이라면 <a href="#/guide/start">시작 가이드</a></span><a href="#/admin">강사 로그인</a></div>`;
+async function viewSignup() {
+  $app.innerHTML = `<main class="login-wrap"><div class="login panel lime" id="signup-google">
     ${authHead("signup")}
     <div class="google-block" data-google-block hidden>
+      ${inAppNote()}
       <button type="button" class="btn block google-btn" data-google>${GOOGLE_G}<span>Google로 가입하기</span></button>
+      <p class="signup-hint">비밀번호를 따로 만들지 않습니다. 구글 계정을 고른 다음 이름을 확인하면 바로 시작합니다. 수업에서 받은 가입 코드가 있으면 그때 입력하세요.</p>
     </div>
-    <a class="btn primary block" href="#/signup/form">회원가입</a>
-    <div class="login-foot"><span>이미 가입했다면 로그인 탭에서 들어가세요. 처음이라면 <a href="#/guide/start">시작 가이드</a></span><a href="#/admin">강사 로그인</a></div>
+    <p class="signup-hint" data-signup-wait role="status">가입 화면을 준비하고 있습니다.</p>
+    ${signupFoot()}
   </div></main>`;
-  bindGoogle($app.querySelector("#signup-choose"));
-  // 구글 로그인이 꺼져 있으면 고를 것이 없으니 바로 입력 화면으로
-  googleOn().then((on) => {
-    if (!on && location.hash === "#/signup") { history.replaceState(null, "", "#/signup/form"); viewSignup(); }
-  });
+  const root = $app.querySelector("#signup-google");
+  bindGoogle(root);
+  const on = await googleOn();
+  if (!root.isConnected) return; // 기다리는 사이 다른 화면으로 옮겼다
+  if (!on) return viewSignupForm();
+  root.querySelector("[data-signup-wait]").remove();
 }
 
-async function viewSignup() {
-  if (!(location.hash || "").startsWith("#/signup/form")) return viewSignupChoose();
+function viewSignupForm() {
   $app.innerHTML = `<main class="login-wrap"><form class="login panel lime" id="signup-form" novalidate>
     ${authHead("signup")}
-    <a class="back-link" href="#/signup" data-back-choose hidden>← 가입 방법 다시 고르기</a>
     <div class="field"><label for="su-name">이름</label><input id="su-name" autocomplete="name" required maxlength="40" placeholder="실명으로 입력하세요">
       <p class="hint-text">강사님이 제출 현황을 이 이름으로 확인합니다.</p></div>
     <div class="field"><label for="su-pin">비밀번호</label><input id="su-pin" type="password" maxlength="72" autocomplete="new-password" required>
@@ -765,11 +795,9 @@ async function viewSignup() {
       ${api.mode === "demo" ? '<p class="hint-text">데모 모드의 가입 코드는 <code>QAQC8</code>입니다.</p>' : ""}</div>
     <p class="form-error" id="su-error"></p>
     <button class="btn primary block" type="submit" id="su-btn">가입하고 시작하기</button>
-    <div class="login-foot"><span>이미 가입했다면 로그인 탭에서 들어가세요. 처음이라면 <a href="#/guide/start">시작 가이드</a></span><a href="#/admin">강사 로그인</a></div>
+    ${signupFoot()}
   </form></main>`;
   const form = $app.querySelector("#signup-form");
-  // 구글 로그인이 꺼져 있으면 고를 방법이 하나뿐이라 되돌아가기 링크를 숨긴다
-  googleOn().then((on) => { const b = form.querySelector("[data-back-choose]"); if (b) b.hidden = !on; });
   const pins = [form.querySelector("#su-pin"), form.querySelector("#su-pin2")];
   form.querySelector("#su-name").focus();
   let needCode = true;

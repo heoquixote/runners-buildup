@@ -46,7 +46,7 @@
 
 이미 운영 중인 프로젝트에 업데이트를 반영할 때는 `supabase/migrations_*.sql`을 날짜순으로 SQL Editor에서 실행합니다 (2026-11-03: 레슨 진도 `lesson_progress` → 일일 학습 `daily`).
 
-구글 로그인(2026-11-21)을 켜려면 [docs/google-login-setup.md](docs/google-login-setup.md)의 순서대로 `supabase/migrations_2026-11-21_google_login.sql` 실행 → Google Cloud OAuth 클라이언트 → Supabase Google Provider · Redirect URLs를 설정합니다.
+구글 로그인(2026-11-21)을 켜려면 [docs/google-login-setup.md](docs/google-login-setup.md)의 순서대로 Google Cloud OAuth 클라이언트 → Supabase Google Provider · Redirect URLs를 설정합니다. 켜지면 회원가입 화면은 "Google로 가입하기"만 보이고, 꺼져 있으면 이름 + 비밀번호 폼이 대신 나옵니다. 이름 + 비밀번호로 가입한 기존 수강생은 로그인 탭에서 그대로 들어옵니다.
 
 로그인 보안 강화(2026-11-25)는 `supabase/migrations_2026-11-25_login_hardening.sql`을 실행합니다. 5번 틀릴 때마다 잠금이 5분부터 두 배씩(최대 1시간) 늘고, 예전 4자리 번호로 로그인하면 새 비밀번호(6자 이상)를 정하는 창이 뜹니다. 어드민이 재발급하는 임시 비밀번호는 영문·숫자 8자리입니다.
 
@@ -88,5 +88,5 @@ python3 -m http.server 8000   # http://localhost:8000
 
 - 채점은 학생 브라우저에서 합니다. 비공개 테스트의 기대값도 내려받은 파일 안에 있어 마음먹으면 볼 수 있습니다. 성적에 반영하지 않는 복습용이라 이렇게 정했고, 평가용으로 쓰려면 서버 채점(예: Judge0)이 필요합니다.
 - 4자리 번호는 경우의 수가 10,000개라 강한 비밀번호가 아닙니다. 잠금(5회 실패 시 5분)으로 대입을 늦추는 정도입니다.
-- 수강생은 회원가입 탭에서 이름·4자리 번호·가입 코드로 직접 가입할 수 있습니다. 가입 코드는 어드민 > 명단에서 바꾸고, 비우면 누구나 가입할 수 있습니다.
+- 수강생은 회원가입 탭에서 구글 계정으로 직접 가입합니다. 이름과 가입 코드(선택)는 구글 인증 뒤 가입 마무리 화면에서 정합니다. 가입 코드는 어드민 > 명단에서 관리합니다.
 - 기수가 바뀌면 Supabase 프로젝트를 새로 만들거나 `students` 테이블을 비우세요.
